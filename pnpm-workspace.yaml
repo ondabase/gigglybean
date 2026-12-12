@@ -3,6 +3,13 @@ packages:
   - "packages/*"
   - "tooling/*"
 
+catalog:
+  typescript: ~6.0.3
+
+peerDependencyRules:
+  allowedVersions:
+    eslint-plugin-react-native>eslint: "10"
+
 minimumReleaseAgeExclude:
   - "@expo/cli@58.1.25"
   - "@expo/metro-config@58.0.27"
