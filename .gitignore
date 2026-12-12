@@ -1,0 +1,16 @@
+# deps
+node_modules/
+
+# caches (tsbuildinfo, etc.)
+.cache/
+
+# env
+.env*
+!.env.example
+
+# logs
+*.log
+
+# misc
+.DS_Store
+.local/

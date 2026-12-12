@@ -1,1 +1,5 @@
 # GigglyBean
+
+## License
+
+[MIT](./LICENSE)

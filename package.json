@@ -1,0 +1,18 @@
+{
+  "name": "gigglybean",
+  "type": "module",
+  "private": true,
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "26.13.1",
+      "onFail": "download"
+    },
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.23.0",
+      "onFail": "download"
+    }
+  },
+  "license": "MIT"
+}
