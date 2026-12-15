@@ -3,3 +3,15 @@
 @import "tailwindcss/utilities.css";
 
 @import "nativewind/theme";
+
+@theme {
+  --font-nunito: Nunito;
+}
+
+/*
+ * Default font (`font-sans`). Set it ONLY here, not in @theme: nativewind/theme
+ * sets --font-sans per platform in :root, and this rule must come after it to win.
+ */
+:root {
+  --font-sans: Inter;
+}
