@@ -1,9 +1,12 @@
 import { Image } from "expo-image"
+import { Redirect, router } from "expo-router"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { StyleSheet, useWindowDimensions, View } from "react-native"
 
 import { Text } from "@/components/ui/text"
 import { Button } from "@/components/ui/button"
+
+import { completeOnboarding, hasCompletedOnboarding } from "@/lib/onboarding"
 
 import childrenLaughing1 from "@/assets/illustrations/children-laughing-1.webp"
 import childrenLaughing2 from "@/assets/illustrations/children-laughing-2.webp"
@@ -106,7 +109,7 @@ function Circles({ circles }: { circles: readonly Circle[] }) {
   )
 }
 
-export default function Index() {
+function Welcome() {
   const insets = useSafeAreaInsets()
   return (
     <View
@@ -137,12 +140,25 @@ export default function Index() {
         </View>
       </View>
       <View className="px-7">
-        <Button className="bg-violet-500 min-h-14">
+        <Button
+          className="bg-violet-500 min-h-14 rounded-full"
+          onPress={() => {
+            completeOnboarding()
+            router.replace("/home")
+          }}
+        >
           <Text className="text-lg tracking-tight font-semibold">
-            Tell me a joke
+            Get started
           </Text>
         </Button>
       </View>
     </View>
   )
+}
+
+export default function Index() {
+  if (hasCompletedOnboarding()) {
+    return <Redirect href="/home" />
+  }
+  return <Welcome />
 }
