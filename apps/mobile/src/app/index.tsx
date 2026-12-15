@@ -1,11 +1,31 @@
 import { Image } from "expo-image"
-import { StyleSheet, useWindowDimensions, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
+import { StyleSheet, useWindowDimensions, View } from "react-native"
 
 import { Text } from "@/components/ui/text"
 import { Button } from "@/components/ui/button"
 
-import illustration from "@/assets/illustrations/children-laughing-1.png"
+import childrenLaughing1 from "@/assets/illustrations/children-laughing-1.webp"
+import childrenLaughing2 from "@/assets/illustrations/children-laughing-2.webp"
+import childrenLaughing3 from "@/assets/illustrations/children-laughing-3.webp"
+import childrenLaughing4 from "@/assets/illustrations/children-laughing-4.webp"
+import childrenLaughing5 from "@/assets/illustrations/children-laughing-5.webp"
+import childrenLaughing6 from "@/assets/illustrations/children-laughing-6.webp"
+import childrenLaughing7 from "@/assets/illustrations/children-laughing-7.webp"
+
+const ILLUSTRATIONS = [
+  childrenLaughing1,
+  childrenLaughing2,
+  childrenLaughing3,
+  childrenLaughing4,
+  childrenLaughing5,
+  childrenLaughing6,
+  childrenLaughing7,
+] as const
+
+const illustration =
+  ILLUSTRATIONS[Math.floor(Math.random() * ILLUSTRATIONS.length)]
+  ?? childrenLaughing1
 
 const COLOR_BLUE = "#95D3FF"
 const COLOR_LIME = "#DFFE91"
