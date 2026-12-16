@@ -6,6 +6,7 @@ import { StyleSheet, useWindowDimensions, View } from "react-native"
 import { Text } from "@/components/ui/text"
 import { Button } from "@/components/ui/button"
 
+import { hasAvatar } from "@/lib/avatars"
 import { completeOnboarding, hasCompletedOnboarding } from "@/lib/onboarding"
 
 import childrenLaughing1 from "@/assets/illustrations/children-laughing-1.webp"
@@ -143,6 +144,10 @@ function Welcome() {
         <Button
           className="bg-violet-500 min-h-14 rounded-full"
           onPress={() => {
+            if (!hasAvatar()) {
+              router.push("/onboarding")
+              return
+            }
             completeOnboarding()
             router.replace("/home")
           }}
