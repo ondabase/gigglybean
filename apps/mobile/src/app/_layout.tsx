@@ -21,6 +21,13 @@ export default function RootLayout() {
           contentStyle: { backgroundColor: "#FAF9F5" },
         }}
       />
+      <Stack.Screen
+        name="parents"
+        options={{
+          presentation: "modal",
+          contentStyle: { backgroundColor: "#FAF9F5" },
+        }}
+      />
     </Stack>
   )
 }

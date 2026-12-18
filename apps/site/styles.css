@@ -1,0 +1,114 @@
+/* No web fonts or third-party requests: the site must not track visitors. */
+:root {
+  --bg: #faf9f5;
+  --text: #171717;
+  --muted: #525252;
+  --border: #e5e5e5;
+  --violet: #8b5cf6;
+  --amber: #fbbf24;
+  font-family: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, -apple-system,
+    "Segoe UI", Roboto, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  font-size: 17px;
+}
+
+main {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 48px 24px 64px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 40px;
+}
+
+header a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+  font-weight: 900;
+  font-size: 22px;
+}
+
+header img {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+}
+
+h1 {
+  font-size: 36px;
+  line-height: 1.15;
+  font-weight: 900;
+  margin: 0 0 8px;
+}
+
+h2 {
+  font-size: 22px;
+  font-weight: 900;
+  margin: 36px 0 8px;
+}
+
+p,
+li {
+  color: var(--muted);
+}
+
+a {
+  color: var(--violet);
+  font-weight: 700;
+}
+
+.updated {
+  font-size: 15px;
+  margin-top: 0;
+}
+
+.card {
+  margin: 32px 0;
+  padding: 24px;
+  border: 2px solid var(--text);
+  border-bottom-width: 6px;
+  border-radius: 24px;
+  background: var(--amber);
+}
+
+.card p {
+  margin: 0;
+  color: var(--text);
+  font-weight: 900;
+  font-size: 22px;
+}
+
+.card p + p {
+  margin-top: 8px;
+}
+
+footer {
+  margin-top: 56px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+  font-size: 15px;
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+footer a {
+  color: var(--muted);
+}

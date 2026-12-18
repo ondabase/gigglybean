@@ -366,6 +366,22 @@ export default function HomeScreen() {
           </View>
         ) : null}
         <FavoritesPreview />
+        <Link href="/parents" asChild>
+          <Pressable
+            role="link"
+            hitSlop={8}
+            className="self-center flex-row items-center gap-x-1.5 active:opacity-60"
+          >
+            <SymbolView
+              name={{ ios: "lock.fill", android: "lock" }}
+              size={14}
+              tintColor="#A3A3A3"
+            />
+            <Text className="font-nunito font-bold text-sm text-neutral-400">
+              For parents
+            </Text>
+          </Pressable>
+        </Link>
         {__DEV__ && (
           <Button
             className="mx-6 rounded-full"
