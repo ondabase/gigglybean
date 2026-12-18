@@ -1,6 +1,6 @@
 import type { ScrollViewInstance } from "react-native"
 
-import Animated, { FadeInDown } from "react-native-reanimated"
+import Animated, { FadeIn, FadeInDown } from "react-native-reanimated"
 
 import { cn } from "cn"
 import { Image } from "expo-image"
@@ -21,40 +21,47 @@ import { useAvatar } from "@/lib/avatars"
 
 const entering = FadeInDown.duration(280)
 
-const AVATAR_SIZE = 42
-const AVATAR_ZOOM = 1.3
-const AVATAR_BORDER = 2
-
-const AVATAR_INNER = AVATAR_SIZE - AVATAR_BORDER * 2
+function cropStyle(size: number) {
+  const inner = size * 1.3
+  return {
+    top: 0,
+    left: (size - inner) / 2,
+    width: inner,
+    height: inner,
+  }
+}
 
 const styles = StyleSheet.create({
   safeAreaView: {
     backgroundColor: "#FFFFFF",
   },
-  avatar: {
-    width: AVATAR_SIZE,
-    height: AVATAR_SIZE,
-    borderRadius: AVATAR_SIZE / 2,
-    borderWidth: AVATAR_BORDER,
-    borderColor: "#FFFFFF",
-    backgroundColor: "#FFFFFF",
+  avatarSm: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    borderWidth: 2,
     boxShadow: "0 2px 8px rgba(0, 0, 0, 0.12)",
   },
-  avatarClip: {
-    flex: 1,
-    borderRadius: AVATAR_INNER / 2,
+  avatarLg: {
+    width: 84,
+    height: 84,
+    borderRadius: 42,
+    borderWidth: 3,
+    boxShadow: "0 6px 20px rgba(0, 0, 0, 0.10)",
+  },
+  avatarFrame: {
     overflow: "hidden",
+    borderColor: "#FFFFFF",
+    backgroundColor: "#FFFFFF",
   },
   avatarImage: {
     position: "absolute",
-    top: 0,
-    left: AVATAR_INNER * (1 - AVATAR_ZOOM) / 2,
-    width: AVATAR_INNER * AVATAR_ZOOM,
-    height: AVATAR_INNER * AVATAR_ZOOM,
   },
+  avatarImageSm: cropStyle(42),
+  avatarImageLg: cropStyle(84),
 })
 
-function TellAvatar() {
+function TellAvatar({ size = "sm" }: { size?: "sm" | "lg" }) {
   const avatar = useAvatar()
 
   if (!avatar) {
@@ -67,19 +74,24 @@ function TellAvatar() {
 
   return (
     <View
-      style={styles.avatar}
+      style={[styles.avatarFrame, size === "sm" ? styles.avatarSm : styles.avatarLg]}
       aria-label={`${avatar.role} ${avatar.name}`}
     >
-      <View style={styles.avatarClip}>
-        <Image
-          source={avatar.source}
-          contentFit="cover"
-          style={styles.avatarImage}
-        />
-      </View>
+      <Image
+        source={avatar.source}
+        contentFit="cover"
+        style={[
+          styles.avatarImage,
+          size === "sm"
+            ? styles.avatarImageSm
+            : styles.avatarImageLg,
+        ]}
+      />
     </View>
   )
 }
+
+type JokeType = "one-tap" | "multiple-taps"
 
 type JokeLine = {
   tell: string
@@ -87,11 +99,13 @@ type JokeLine = {
 }
 
 type Joke = {
+  type: JokeType
   lines: Array<JokeLine>
 }
 
 const JOKES: Array<Joke> = [
   {
+    type: "multiple-taps",
     lines: [
       {
         tell: "Knock, knock!",
@@ -106,7 +120,38 @@ const JOKES: Array<Joke> = [
       },
     ],
   },
+  {
+    type: "one-tap",
+    lines: [
+      {
+        tell: "What did the pancake say to the waffle?",
+        reply: "Tell me!",
+      },
+      {
+        tell: "\"Nice abs! Do you work out at the toaster?\"",
+      },
+    ],
+  },
 ]
+
+function Intro({ jokeType }: { jokeType: JokeType }) {
+  return (
+    <Animated.View
+      entering={FadeIn}
+      className="flex-1 items-center justify-center gap-y-4 mb-5"
+    >
+      <TellAvatar size="lg" />
+      <Text className="text-center text-neutral-600 font-nunito font-medium">
+        Hey there, I have a joke for you.
+        {"\n"}
+        {jokeType === "one-tap"
+          ? "Think you know the answer?\nTap to find out!"
+          : "Tap the button to answer!"
+        }
+      </Text>
+    </Animated.View>
+  )
+}
 
 function TellBubble({
   text,
@@ -155,7 +200,13 @@ function ReplyBubble({ text }: { text: string }) {
   )
 }
 
-function JokeChat({ joke }: { joke: Joke }) {
+function JokeChat({
+  joke,
+  nextJoke,
+}: {
+  joke: Joke
+  nextJoke: () => void
+}) {
   const [step, setStep] = useState(0)
 
   // Tabs stay mounted; only run the tap hint while this tab is on screen.
@@ -192,6 +243,7 @@ function JokeChat({ joke }: { joke: Joke }) {
           }
         }}
       >
+        {step === 0 ? <Intro jokeType={joke.type} /> : null}
         <View className="gap-y-4">
           {joke.lines.slice(0, step + 1).map((line, index) => (
             <View
@@ -217,11 +269,14 @@ function JokeChat({ joke }: { joke: Joke }) {
         <View className="px-6 pt-5 pb-5 bg-white border-t border-t-neutral-200">
           {finished ? (
             <Button
-              onPress={() => setStep(0)}
-              className="bg-neutral-300 min-h-15 border-b-6 border-b-neutral-400"
+              onPress={() => {
+                nextJoke()
+                setStep(0)
+              }}
+              className="bg-amber-400 min-h-15 border-b-6 border-b-amber-700"
             >
               <Text className="font-nunito font-black text-xl pt-0.75 text-black">
-                Reset
+                Next Joke
               </Text>
             </Button>
           ) : (
@@ -239,8 +294,15 @@ function JokeChat({ joke }: { joke: Joke }) {
 }
 
 export default function JokesScreen() {
-  const joke = JOKES[0]
   const insets = useSafeAreaInsets()
+  const [index, setIndex] = useState(0)
+
+  const joke = JOKES[index % JOKES.length]
+
+  function nextJoke() {
+    setIndex(current => (current + 1) % JOKES.length)
+  }
+
   return (
     <View className="flex-1 bg-[#FAF9F5]">
       <View
@@ -257,7 +319,7 @@ export default function JokesScreen() {
         </View>
         <View className="h-px bg-neutral-200" />
       </View>
-      {joke ? <JokeChat joke={joke} /> : null}
+      {joke ? <JokeChat joke={joke} nextJoke={nextJoke} /> : null}
     </View>
   )
 }
