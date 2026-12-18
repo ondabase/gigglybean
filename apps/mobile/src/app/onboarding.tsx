@@ -48,7 +48,7 @@ export default function Onboarding() {
         <Button
           disabled={selected === null}
           className={cn(
-            "bg-violet-500 min-h-14 rounded-full",
+            "bg-violet-500 min-h-14 rounded-2xl",
             selected === null && "opacity-40",
           )}
           onPress={() => {
@@ -60,7 +60,7 @@ export default function Onboarding() {
             router.replace("/home")
           }}
         >
-          <Text className="text-lg tracking-tight font-semibold">
+          <Text className="text-lg font-extrabold font-nunito">
             I am ready!
           </Text>
         </Button>

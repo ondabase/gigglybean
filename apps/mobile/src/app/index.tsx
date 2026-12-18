@@ -142,7 +142,7 @@ function Welcome() {
       </View>
       <View className="px-7">
         <Button
-          className="bg-violet-500 min-h-14 rounded-full"
+          className="bg-violet-500 min-h-14 rounded-2xl"
           onPress={() => {
             if (!hasAvatar()) {
               router.push("/onboarding")
@@ -152,7 +152,7 @@ function Welcome() {
             router.replace("/home")
           }}
         >
-          <Text className="text-lg tracking-tight font-semibold">
+          <Text className="text-lg font-extrabold font-nunito">
             Get started
           </Text>
         </Button>
