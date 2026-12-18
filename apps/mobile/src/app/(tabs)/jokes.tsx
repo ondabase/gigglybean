@@ -1,12 +1,14 @@
+import type { Joke, JokeType } from "@/lib/jokes"
 import type { ScrollViewInstance } from "react-native"
 
 import Animated, { FadeIn, FadeInDown } from "react-native-reanimated"
 
 import { cn } from "cn"
 import { Image } from "expo-image"
+import { SymbolView } from "expo-symbols"
 import { useIsFocused } from "expo-router"
 import { useRef, useState } from "react"
-import { ScrollView, StyleSheet, View } from "react-native"
+import { Pressable, ScrollView, StyleSheet, View } from "react-native"
 
 import {
   SafeAreaView,
@@ -17,7 +19,9 @@ import { Text } from "@/components/ui/text"
 import { Button } from "@/components/ui/button"
 import { TapHint } from "@/components/tap-hint"
 
+import { JOKES } from "@/lib/jokes"
 import { useAvatar } from "@/lib/avatars"
+import { toggleFavorite, useIsFavorite } from "@/lib/favorites"
 
 const entering = FadeInDown.duration(280)
 
@@ -90,49 +94,6 @@ function TellAvatar({ size = "sm" }: { size?: "sm" | "lg" }) {
     </View>
   )
 }
-
-type JokeType = "one-tap" | "multiple-taps"
-
-type JokeLine = {
-  tell: string
-  reply?: string
-}
-
-type Joke = {
-  type: JokeType
-  lines: Array<JokeLine>
-}
-
-const JOKES: Array<Joke> = [
-  {
-    type: "multiple-taps",
-    lines: [
-      {
-        tell: "Knock, knock!",
-        reply: "Who's there?",
-      },
-      {
-        tell: "Boo.",
-        reply: "Boo who?",
-      },
-      {
-        tell: "Don't cry, it's only a joke!",
-      },
-    ],
-  },
-  {
-    type: "one-tap",
-    lines: [
-      {
-        tell: "What did the pancake say to the waffle?",
-        reply: "Tell me!",
-      },
-      {
-        tell: "\"Nice abs! Do you work out at the toaster?\"",
-      },
-    ],
-  },
-]
 
 function Intro({ jokeType }: { jokeType: JokeType }) {
   return (
@@ -293,6 +254,29 @@ function JokeChat({
   )
 }
 
+function FavoriteButton({ jokeId }: { jokeId: string }) {
+  const favorite = useIsFavorite(jokeId)
+  return (
+    <Pressable
+      onPress={() => toggleFavorite(jokeId)}
+      role="button"
+      aria-label={favorite ? "Remove from favorites" : "Add to favorites"}
+      aria-selected={favorite}
+      hitSlop={8}
+      className="size-8 items-center justify-center active:opacity-60"
+    >
+      <SymbolView
+        name={{
+          ios: favorite ? "heart.fill" : "heart",
+          android: "favorite",
+        }}
+        size={24}
+        tintColor={favorite ? "#F43F5E" : "#A3A3A3"}
+      />
+    </Pressable>
+  )
+}
+
 export default function JokesScreen() {
   const insets = useSafeAreaInsets()
   const [index, setIndex] = useState(0)
@@ -309,13 +293,18 @@ export default function JokesScreen() {
         className="px-0"
         style={{ paddingTop: insets.top + 8 }}
       >
-        <View className="pb-4 items-center">
-          <Text
-            accessibilityRole="header"
-            className="font-nunito font-black text-2xl text-neutral-900"
-          >
-            Jokes
-          </Text>
+        <View className="pb-4 flex-row items-center justify-center">
+          <View className="items-center">
+            <Text
+              accessibilityRole="header"
+              className="font-nunito font-black text-2xl text-neutral-900"
+            >
+              Jokes
+            </Text>
+          </View>
+          <View className="absolute inset-y-0 right-4 justify-center pb-4">
+            {joke ? <FavoriteButton jokeId={joke.id} /> : null}
+          </View>
         </View>
         <View className="h-px bg-neutral-200" />
       </View>
