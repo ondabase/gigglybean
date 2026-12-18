@@ -6,9 +6,9 @@ import Animated, { FadeIn, FadeInDown } from "react-native-reanimated"
 import { cn } from "cn"
 import { Image } from "expo-image"
 import { SymbolView } from "expo-symbols"
-import { useIsFocused } from "expo-router"
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Pressable, ScrollView, StyleSheet, View } from "react-native"
+import { router, useIsFocused, useLocalSearchParams } from "expo-router"
 
 import {
   SafeAreaView,
@@ -21,6 +21,7 @@ import { TapHint } from "@/components/tap-hint"
 
 import { JOKES } from "@/lib/jokes"
 import { useAvatar } from "@/lib/avatars"
+import { recordJokeFinished } from "@/lib/streak"
 import { toggleFavorite, useIsFavorite } from "@/lib/favorites"
 
 const entering = FadeInDown.duration(280)
@@ -181,7 +182,13 @@ function JokeChat({
 
   const nextButton = (
     <Button
-      onPress={() => setStep(current => current + 1)}
+      onPress={() => {
+        const next = step + 1
+        setStep(next)
+        if (next >= lastStep) {
+          recordJokeFinished(joke.id)
+        }
+      }}
       className="bg-violet-500 min-h-15 border-b-6 border-b-violet-800"
     >
       <Text className="font-nunito font-black text-xl pt-0.75">
@@ -279,7 +286,31 @@ function FavoriteButton({ jokeId }: { jokeId: string }) {
 
 export default function JokesScreen() {
   const insets = useSafeAreaInsets()
+
   const [index, setIndex] = useState(0)
+  const [openCount, setOpenCount] = useState(0)
+
+  const { jokeId } = useLocalSearchParams<{ jokeId?: string }>()
+  const [handledJokeId, setHandledJokeId] = useState<string | undefined>()
+
+  if (jokeId !== handledJokeId) {
+    setHandledJokeId(jokeId)
+
+    const target = jokeId === undefined
+      ? -1
+      : JOKES.findIndex(item => item.id === jokeId)
+
+    if (target !== -1) {
+      setIndex(target)
+      setOpenCount(count => count + 1)
+    }
+  }
+
+  useEffect(() => {
+    if (jokeId !== undefined) {
+      router.setParams({ jokeId: undefined })
+    }
+  }, [jokeId])
 
   const joke = JOKES[index % JOKES.length]
 
@@ -308,7 +339,13 @@ export default function JokesScreen() {
         </View>
         <View className="h-px bg-neutral-200" />
       </View>
-      {joke ? <JokeChat joke={joke} nextJoke={nextJoke} /> : null}
+      {joke ? (
+        <JokeChat
+          key={`${joke.id}-${openCount}`}
+          joke={joke}
+          nextJoke={nextJoke}
+        />
+      ) : null}
     </View>
   )
 }

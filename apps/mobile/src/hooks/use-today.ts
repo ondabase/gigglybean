@@ -1,9 +1,12 @@
 import { AppState } from "react-native"
 import { useEffect, useState } from "react"
 
+import { toDayNumber } from "@/lib/day"
+
 type Today = {
   day: string
   weekday: string
+  dayNumber: number
 }
 
 function getToday(): Today {
@@ -16,6 +19,7 @@ function getToday(): Today {
     weekday: date.toLocaleDateString(undefined, {
       weekday: "long",
     }),
+    dayNumber: toDayNumber(date),
   }
 }
 
@@ -31,7 +35,7 @@ function useToday() {
       const next = getToday()
 
       setToday(prev => (
-        prev.day === next.day && prev.weekday === next.weekday
+        prev.dayNumber === next.dayNumber
           ? prev
           : next
       ))
